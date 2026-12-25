@@ -1,52 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="am">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ethiopia News</title>
+<title>የኢትዮጵያ ዜና</title>
 <style>
   body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:#eee}
   header{padding:16px;background:#1a1d24;font-size:20px;font-weight:bold;position:sticky;top:0}
-  .card{margin:12px;padding:14px;background:#1a1d24;border-radius:12px}
-  .card h2{margin:0 0 6px;font-size:17px}
+  .card{margin:12px;padding:14px;background:#1a1d24;border-radius:12px;cursor:pointer}
+  .card h2{margin:0 0 6px;font-size:17px;line-height:1.5}
   .src{font-size:12px;color:#8aa}
+  .msg{padding:16px;color:#ccc}
   #detail{display:none;padding:16px}
-  #detail h1{font-size:22px}
-  #detail p{line-height:1.6;color:#ccc}
+  #detail h1{font-size:22px;line-height:1.5}
+  #detail p{line-height:1.8;color:#ccc}
   button,.btn{background:#2d6cdf;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px;text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
-<header>Ethiopia News</header>
-<div id="list"></div>
+<header>የኢትዮጵያ ዜና</header>
+<div id="list"><div class="msg">ዜናው እየተጫነ ነው...</div></div>
 <div id="detail">
-  <button onclick="back()">Back</button>
+  <button onclick="back()">ተመለስ</button>
   <h1 id="dt"></h1>
   <div class="src" id="ds"></div>
   <p id="db"></p>
-  <a class="btn" id="dl" target="_blank" rel="noopener">Read full story</a>
+  <a class="btn" id="dl" target="_blank" rel="noopener">ሙሉውን አንብብ</a>
 </div>
 <script>
-const sample=[
- {title:"Sample headline one",source:"BBC",body:"Full story text will appear here.",link:"#"},
- {title:"Sample headline two",source:"Reuters",body:"Full story text will appear here.",link:"#"}
-];
-let news=sample;
-fetch("news.json").then(r=>r.json()).then(d=>{news=d;show()}).catch(show);
+let news=[];
+let lastScroll=0;
+
+fetch("news.json",{cache:"no-store"})
+  .then(r=>{if(!r.ok) throw new Error(r.status); return r.json()})
+  .then(d=>{news=d;show();translateNews()})
+  .catch(()=>message("ዜናውን ማምጣት አልተቻለም።"));
+
+async function am(text){
+  if(!text) return "";
+  try{
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(text.slice(0,1000)));
+    const d=await r.json();
+    return d[0].map(x=>x[0]).join("");
+  }catch{
+    return text;
+  }
+}
+
+async function translateNews(){
+  await Promise.all(news.slice(0,10).map(async n=>{
+    const body=n.source==="Google News" ? "" : n.body;
+    [n.title,n.body]=await Promise.all([am(n.title),am(body)]);
+  }));
+  show();
+}
+
+function message(text){
+  const m=document.createElement("div");
+  m.className="msg";
+  m.textContent=text;
+  list.replaceChildren(m);
+}
+
 function show(){
-  const l=document.getElementById("list");
-  l.innerHTML="";
+  if(!news.length) return message("ለጊዜው ዜና የለም።");
+  list.replaceChildren();
   news.slice(0,10).forEach((n,i)=>{
-    l.innerHTML+=`<div class="card" onclick="open_(${i})"><h2>${n.title}</h2><div class="src">${n.source}</div></div>`;
+    const card=document.createElement("div");
+    card.className="card";
+    card.onclick=()=>open_(i);
+    const h=document.createElement("h2");
+    h.textContent=n.title;
+    const s=document.createElement("div");
+    s.className="src";
+    s.textContent=n.source;
+    card.append(h,s);
+    list.append(card);
   });
 }
+
 function open_(i){
   const n=news[i];
-  dt.textContent=n.title; ds.textContent=n.source; db.textContent=n.body;
-  dl.href=n.link||"#";
-  list.style.display="none"; detail.style.display="block";
+  lastScroll=scrollY;
+  dt.textContent=n.title;
+  ds.textContent=n.source;
+  db.textContent=n.source==="Google News" ? "" : (n.body||"");
+  const ok=/^https?:\/\//i.test(n.link||"");
+  dl.href=ok ? n.link : "#";
+  dl.style.display=ok ? "inline-block" : "none";
+  list.style.display="none";
+  detail.style.display="block";
+  scrollTo(0,0);
 }
-function back(){list.style.display="block";detail.style.display="none"}
+
+function back(){
+  detail.style.display="none";
+  list.style.display="block";
+  scrollTo(0,lastScroll);
+}
 </script>
 </body>
 </html>
