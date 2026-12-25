@@ -13,7 +13,7 @@
   #detail{display:none;padding:16px}
   #detail h1{font-size:22px}
   #detail p{line-height:1.6;color:#ccc}
-  button{background:#2d6cdf;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px}
+  button,.btn{background:#2d6cdf;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px;text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
@@ -24,11 +24,12 @@
   <h1 id="dt"></h1>
   <div class="src" id="ds"></div>
   <p id="db"></p>
+  <a class="btn" id="dl" target="_blank" rel="noopener">Read full story</a>
 </div>
 <script>
 const sample=[
- {title:"Sample headline one",source:"BBC",body:"Full story text will appear here."},
- {title:"Sample headline two",source:"Reuters",body:"Full story text will appear here."}
+ {title:"Sample headline one",source:"BBC",body:"Full story text will appear here.",link:"#"},
+ {title:"Sample headline two",source:"Reuters",body:"Full story text will appear here.",link:"#"}
 ];
 let news=sample;
 fetch("news.json").then(r=>r.json()).then(d=>{news=d;show()}).catch(show);
@@ -42,6 +43,7 @@ function show(){
 function open_(i){
   const n=news[i];
   dt.textContent=n.title; ds.textContent=n.source; db.textContent=n.body;
+  dl.href=n.link||"#";
   list.style.display="none"; detail.style.display="block";
 }
 function back(){list.style.display="block";detail.style.display="none"}
