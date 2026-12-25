@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethiopia News</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:#eee}
+  header{padding:16px;background:#1a1d24;font-size:20px;font-weight:bold;position:sticky;top:0}
+  .card{margin:12px;padding:14px;background:#1a1d24;border-radius:12px}
+  .card h2{margin:0 0 6px;font-size:17px}
+  .src{font-size:12px;color:#8aa}
+  #detail{display:none;padding:16px}
+  #detail h1{font-size:22px}
+  #detail p{line-height:1.6;color:#ccc}
+  button{background:#2d6cdf;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px}
+</style>
+</head>
+<body>
+<header>Ethiopia News</header>
+<div id="list"></div>
+<div id="detail">
+  <button onclick="back()">Back</button>
+  <h1 id="dt"></h1>
+  <div class="src" id="ds"></div>
+  <p id="db"></p>
+</div>
+<script>
+const sample=[
+ {title:"Sample headline one",source:"BBC",body:"Full story text will appear here."},
+ {title:"Sample headline two",source:"Reuters",body:"Full story text will appear here."}
+];
+let news=sample;
+fetch("news.json").then(r=>r.json()).then(d=>{news=d;show()}).catch(show);
+function show(){
+  const l=document.getElementById("list");
+  l.innerHTML="";
+  news.slice(0,10).forEach((n,i)=>{
+    l.innerHTML+=`<div class="card" onclick="open_(${i})"><h2>${n.title}</h2><div class="src">${n.source}</div></div>`;
+  });
+}
+function open_(i){
+  const n=news[i];
+  dt.textContent=n.title; ds.textContent=n.source; db.textContent=n.body;
+  list.style.display="none"; detail.style.display="block";
+}
+function back(){list.style.display="block";detail.style.display="none"}
+</script>
+</body>
+</html>
