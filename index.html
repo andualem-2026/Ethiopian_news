@@ -6,10 +6,7 @@
 <meta name="theme-color" content="#006c4c">
 <title>የኢትዮጵያ ዜና</title>
 <style>
-:root{
-  --primary:#006c4c;--on-primary:#fff;--primary-c:#89f8c7;--on-primary-c:#002114;
-  --surface:#fbfdf9;--surface-c:#eef2ed;--on-surface:#191c1a;--outline:#707973;--secondary-c:#cde9da;
-}
+:root{--primary:#006c4c;--primary-c:#89f8c7;--on-primary-c:#002114;--surface:#fbfdf9;--surface-c:#eef2ed;--on-surface:#191c1a;--outline:#707973;--secondary-c:#cde9da;--warn:#fff4d6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Roboto,"Noto Sans Ethiopic",system-ui,sans-serif;background:var(--surface);color:var(--on-surface)}
 .appbar{position:sticky;top:0;z-index:20;background:var(--surface-c);padding:14px 20px 6px;box-shadow:0 1px 3px #0002}
@@ -19,10 +16,10 @@ body{margin:0;font-family:Roboto,"Noto Sans Ethiopic",system-ui,sans-serif;backg
 .chip{flex:none;padding:0 16px;height:34px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--on-surface);font-size:14px;cursor:pointer}
 .chip.on{background:var(--secondary-c);border-color:transparent;font-weight:600}
 .chips.src .chip{height:30px;font-size:13px}
-.chips.src .chip.on{background:var(--primary);color:var(--on-primary)}
+.chips.src .chip.on{background:var(--primary);color:#fff}
 .bar{height:3px;background:var(--primary);width:0;transition:width .4s}
 main{padding:14px;max-width:900px;margin:auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
-.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0003,0 1px 3px 1px #0001;cursor:pointer;transition:.15s}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0003,0 1px 3px 1px #0001;cursor:pointer}
 .card:active{transform:scale(.98)}
 .card img{width:100%;height:170px;object-fit:cover;display:block}
 .card .t{padding:14px 16px 16px}
@@ -40,7 +37,10 @@ main{padding:14px;max-width:900px;margin:auto;display:grid;gap:14px;grid-templat
 #detail img{width:100%;border-radius:16px}
 #detail h2{font-size:24px;line-height:1.4;font-weight:500}
 #detail p{font-size:17px;line-height:1.8}
-.btn{display:inline-block;margin-top:14px;padding:12px 24px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:12px 24px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none}
+.notice{background:var(--warn);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.6}
+.rel{display:block;padding:12px 14px;margin:8px 0;background:#fff;border-radius:12px;box-shadow:0 1px 2px #0003;color:inherit;text-decoration:none;font-size:15px;line-height:1.5}
+.rel small{color:var(--outline);display:block;margin-top:3px}
 .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:16px;border:0;background:var(--primary-c);color:var(--on-primary-c);font-size:24px;box-shadow:0 3px 8px #0004;cursor:pointer;z-index:15}
 </style>
 </head>
@@ -57,6 +57,7 @@ main{padding:14px;max-width:900px;margin:auto;display:grid;gap:14px;grid-templat
 
 <script>
 const gn=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q+" when:3d")+"&hl=en-US&gl=US&ceid=US:en";
+const gnAm=q=>"https://news.google.com/rss/search?q="+encodeURIComponent(q)+"&hl=am&gl=ET&ceid=ET:am";
 const FEEDS=[
   {src:"ቢቢሲ አማርኛ",url:"https://feeds.bbci.co.uk/amharic/rss.xml",lang:"am"},
   {src:"ዶቼ ቬለ አማርኛ",url:"https://rss.dw.com/xml/rss-amh-all",lang:"am"},
@@ -76,38 +77,35 @@ const REL=/church|orthodox|muslim|islam|mosque|pastor|pope|religio|bishop|ቤተ
 const ECO=/econom|birr|inflation|trade|invest|bank|imf|world bank|budget|ኢኮኖሚ|ብር|ንግድ|ባንክ|ዋጋ/i;
 const ETH=/ethiopi|addis|tigray|amhara|oromia|abiy|eritrea|sudan|horn of africa|ኢትዮጵያ|አዲስ አበባ|ትግራይ|አማራ|ኦሮሚያ|ሱዳን|ኤርትራ/i;
 
-/* ---------- ትርጉም ማስቀመጫ (ስልክ ላይ) ---------- */
-const CACHE_KEY="trcache_v1", MAX_CACHE=400;
+/* ትርጉም ማስቀመጫ */
+const CACHE_KEY="trcache_v2",MAX_CACHE=400;
 let cache={};
-try{cache=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");}catch(e){cache={};}
-function saveCache(){
-  try{
-    const keys=Object.keys(cache);
-    if(keys.length>MAX_CACHE){keys.slice(0,keys.length-MAX_CACHE).forEach(k=>delete cache[k]);}
-    localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
-  }catch(e){}
-}
+try{cache=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");}catch(e){}
+function saveCache(){try{const k=Object.keys(cache);if(k.length>MAX_CACHE)k.slice(0,k.length-MAX_CACHE).forEach(x=>delete cache[x]);localStorage.setItem(CACHE_KEY,JSON.stringify(cache));}catch(e){}}
 const pending={};
 async function tr(t){
-  if(!t)return"";
-  if(cache[t])return cache[t];
-  if(pending[t])return pending[t];
+  if(!t)return"";if(cache[t])return cache[t];if(pending[t])return pending[t];
   pending[t]=(async()=>{
     try{
       const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(t));
-      const j=await r.json();
-      const out=j[0].map(x=>x[0]).join("");
+      const j=await r.json();const out=j[0].map(x=>x[0]).join("");
       cache[t]=out;saveCache();return out;
-    }catch(e){return t;}
-    finally{delete pending[t];}
+    }catch(e){return t;}finally{delete pending[t];}
   })();
   return pending[t];
 }
+async function trLong(text){
+  const paras=text.split(/\n+/).filter(p=>p.trim());
+  const chunks=[];let cur="";
+  for(const p of paras){if((cur+p).length>1200&&cur){chunks.push(cur);cur="";}cur+=(cur?"\n":"")+p.slice(0,1200);}
+  if(cur)chunks.push(cur);
+  const out=await Promise.all(chunks.map(tr));
+  return out.join("\n");
+}
 
-/* ---------- ዜና ማስቀመጫ (ወዲያው ለማሳየት) ---------- */
 const NEWS_KEY="newscache_v1";
 let items=[],cat="all",srcF="all",shown=30;
-try{items=JSON.parse(localStorage.getItem(NEWS_KEY)||"[]");}catch(e){items=[];}
+try{items=JSON.parse(localStorage.getItem(NEWS_KEY)||"[]");}catch(e){}
 
 function chipRow(el,arr,get,set,cur){
   el.innerHTML="";
@@ -127,11 +125,13 @@ function classify(i,f){
   if(SPORT.test(s))return"sport";if(REL.test(s))return"religion";if(ECO.test(s))return"economy";
   return ETH.test(s)?"politics":"world";
 }
+async function rss(url){
+  const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));
+  return (await r.json()).items||[];
+}
 async function fetchFeed(f){
   try{
-    const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f.url));
-    const j=await r.json();
-    return (j.items||[]).slice(0,25).map(x=>{
+    return (await rss(f.url)).slice(0,25).map(x=>{
       let title=strip(x.title),src=f.src;
       if(f.gnews){const m=title.match(/^(.*) - ([^-]+)$/);if(m){title=m[1];src=m[2];}}
       const o={title,src:src||"ሌሎች",lang:f.lang,text:strip(x.content||x.description),link:x.link,
@@ -153,7 +153,6 @@ async function load(){
   try{localStorage.setItem(NEWS_KEY,JSON.stringify(items.slice(0,120)));}catch(e){}
   setTimeout(()=>bar.style.width="0",600);
 }
-
 function render(){
   const list=document.getElementById("list");
   const f=items.filter(i=>(cat==="all"||i.cat===cat)&&(srcF==="all"||i.src===srcF));
@@ -170,19 +169,62 @@ function render(){
   if(f.length>shown){const b=document.createElement("button");b.className="more";b.textContent="ተጨማሪ ዜናዎች";
     b.onclick=()=>{shown+=30;render();};list.appendChild(b);}
 }
+
+/* ሙሉ ጽሑፍ ማምጣት */
+async function fullText(url){
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://r.jina.ai/"+url,{signal:ctl.signal});clearTimeout(t);
+    if(!r.ok)return"";
+    let s=await r.text();
+    const i=s.indexOf("Markdown Content:");if(i>=0)s=s.slice(i+17);
+    s=s.replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]*)\]\([^)]*\)/g,"$1")
+       .replace(/[#*_>`]/g,"").replace(/https?:\/\/\S+/g,"");
+    const paras=s.split(/\n+/).map(p=>p.trim()).filter(p=>p.length>60);
+    return paras.join("\n").slice(0,5000);
+  }catch(e){return"";}
+}
+/* ተመሳሳይ ዜና በአማርኛ መፈለግ */
+function keywords(t){
+  return t.replace(/[^\w\s]/g," ").split(/\s+/).filter(w=>w.length>3).slice(0,7).join(" ");
+}
+async function findAmharic(it){
+  const res=[];
+  const words=keywords(it.title).toLowerCase().split(" ").filter(Boolean);
+  try{
+    const q=await tr(it.lang==="en"?it.title:it.title);
+    const list=await rss(gnAm(q.slice(0,120)));
+    list.slice(0,6).forEach(x=>res.push({title:strip(x.title),link:x.link,src:"ጉግል ኒውስ አማርኛ"}));
+  }catch(e){}
+  return res;
+}
+
 async function openDetail(it){
   const d=document.getElementById("detail"),b=document.getElementById("dbody");
-  d.classList.add("open");b.innerHTML='<div class="empty">በመተርጎም ላይ…</div>';
-  const body=it.text.slice(0,2000);
+  d.classList.add("open");d.scrollTop=0;
+  b.innerHTML='<div class="empty">ሙሉ ዜናውን በማምጣት ላይ…</div>';
   const title=it.lang==="en"?await tr(it.title):it.title;
-  const text=it.lang==="en"?await tr(body):it.text;
-  b.innerHTML=(it.img?`<img src="${it.img}" onerror="this.remove()">`:"")+
-   `<div class="meta" style="margin-top:12px"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src} · ${new Date(it.date).toLocaleString("am-ET")}</span></div>
-    <h2>${title}</h2><p>${text.replace(/\n+/g,"</p><p>")}</p>
-    <a class="btn" href="${it.link}" target="_blank">ሙሉውን በምንጩ ላይ አንብብ ↗</a>`;
+  const head=(it.img?`<img src="${it.img}" onerror="this.remove()">`:"")+
+   `<div class="meta" style="margin-top:12px"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src} · ${new Date(it.date).toLocaleString("am-ET")}</span></div><h2>${title}</h2>`;
+  const link=`<a class="btn" href="${it.link}" target="_blank">በምንጩ ላይ አንብብ ↗</a>`;
+  const p=s=>s.split(/\n+/).map(x=>`<p>${x}</p>`).join("");
+
+  let body=await fullText(it.link);
+  if(body.length>=500){
+    b.innerHTML=head+'<div class="empty">በመተርጎም ላይ…</div>';
+    const text=it.lang==="en"?await trLong(body):body;
+    b.innerHTML=head+p(text)+link;return;
+  }
+  /* ሙሉ ማምጣት አልተቻለም */
+  const short=it.lang==="en"?await tr(it.text.slice(0,1500)):it.text;
+  b.innerHTML=head+`<div class="notice">⚠️ ሙሉ ዜናውን ማምጣት አልተቻለም። ያለውን አጭር ማጠቃለያ ታያለህ፣ ተመሳሳይ ዜና በአማርኛ እየፈለግሁ ነው…</div>`+p(short)+link+'<div id="rel"></div>';
+  const rel=await findAmharic(it);
+  const box=document.getElementById("rel");if(!box)return;
+  box.innerHTML=rel.length
+    ? '<h3>🌍 ተመሳሳይ ዜና በአማርኛ</h3>'+rel.map(r=>`<a class="rel" href="${r.link}" target="_blank">${r.title}<small>${r.src}</small></a>`).join("")
+    : '<div class="notice">በአማርኛ ተመሳሳይ ዜና አልተገኘም።</div>';
 }
 function closeDetail(){document.getElementById("detail").classList.remove("open");}
-
 drawChips();render();load();
 </script>
 </body>
