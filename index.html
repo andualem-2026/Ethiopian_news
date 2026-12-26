@@ -5,99 +5,119 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>የኢትዮጵያ ዜና</title>
 <style>
-  body{margin:0;font-family:Arial,sans-serif;background:#0f1115;color:#eee}
-  header{padding:16px;background:#1a1d24;font-size:20px;font-weight:bold;position:sticky;top:0}
-  .card{margin:12px;padding:14px;background:#1a1d24;border-radius:12px;cursor:pointer}
-  .card h2{margin:0 0 6px;font-size:17px;line-height:1.5}
-  .src{font-size:12px;color:#8aa}
-  .msg{padding:16px;color:#ccc}
-  #detail{display:none;padding:16px}
-  #detail h1{font-size:22px;line-height:1.5}
-  #detail p{line-height:1.8;color:#ccc}
-  button,.btn{background:#2d6cdf;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px;text-decoration:none;display:inline-block}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Noto Sans Ethiopic",sans-serif;background:#f4f5f7;color:#1b1b1b}
+  header{background:#0b7a3b;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+  header h1{margin:0;font-size:20px}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;position:sticky;top:52px;z-index:4}
+  .tab{padding:7px 14px;border-radius:20px;background:#e8eaed;border:0;font-size:14px;white-space:nowrap;cursor:pointer}
+  .tab.on{background:#0b7a3b;color:#fff}
+  #list{padding:12px;display:grid;gap:12px}
+  .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0002;cursor:pointer}
+  .card img{width:100%;height:160px;object-fit:cover;display:block}
+  .card div{padding:12px}
+  .src{font-size:12px;color:#0b7a3b;font-weight:700}
+  .card h3{margin:4px 0;font-size:17px;line-height:1.35}
+  .date{font-size:12px;color:#777}
+  #detail{display:none;position:fixed;inset:0;background:#fff;overflow:auto;z-index:10}
+  #detail .bar{background:#0b7a3b;color:#fff;padding:12px 16px}
+  #detail button{background:none;border:0;color:#fff;font-size:16px;cursor:pointer}
+  #detail .body{padding:16px;max-width:720px;margin:auto}
+  #detail img{width:100%;border-radius:10px}
+  #detail h2{font-size:22px;line-height:1.35}
+  #detail p{font-size:17px;line-height:1.7}
+  .link{display:inline-block;margin-top:12px;color:#0b7a3b}
+  .msg{text-align:center;padding:30px;color:#666}
 </style>
 </head>
 <body>
-<header>የኢትዮጵያ ዜና</header>
-<div id="list"><div class="msg">ዜናው እየተጫነ ነው...</div></div>
+<header><h1>🇪🇹 የኢትዮጵያ ዜና</h1></header>
+<div class="tabs" id="tabs"></div>
+<div id="list"><div class="msg">በመጫን ላይ…</div></div>
+
 <div id="detail">
-  <button onclick="back()">ተመለስ</button>
-  <h1 id="dt"></h1>
-  <div class="src" id="ds"></div>
-  <p id="db"></p>
-  <a class="btn" id="dl" target="_blank" rel="noopener">ሙሉውን አንብብ</a>
+  <div class="bar"><button onclick="closeDetail()">← ተመለስ</button></div>
+  <div class="body" id="dbody"></div>
 </div>
+
 <script>
-let news=[];
-let lastScroll=0;
+const SOURCES = [
+  {id:"all",  name:"ሁሉም"},
+  {id:"bbcam",name:"ቢቢሲ አማርኛ", url:"https://feeds.bbci.co.uk/amharic/rss.xml", lang:"am", all:true},
+  {id:"bbc",  name:"ቢቢሲ",       url:"https://feeds.bbci.co.uk/news/world/africa/rss.xml", lang:"en"},
+  {id:"aj",   name:"አልጀዚራ",     url:"https://www.aljazeera.com/xml/rss/all.xml", lang:"en"}
+];
+const KEYWORDS = /ethiopi|addis|tigray|amhara|oromia|eritrea|sudan|horn of africa|abiy|fano|tplf/i;
+let items = [], current = "all", cache = {};
 
-fetch("news.json",{cache:"no-store"})
-  .then(r=>{if(!r.ok) throw new Error(r.status); return r.json()})
-  .then(d=>{news=d;show();translateNews()})
-  .catch(()=>message("ዜናውን ማምጣት አልተቻለም።"));
+const tabs = document.getElementById("tabs");
+SOURCES.forEach(s=>{
+  const b=document.createElement("button");
+  b.className="tab"+(s.id==="all"?" on":"");
+  b.textContent=s.name;
+  b.onclick=()=>{current=s.id;[...tabs.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");render();};
+  tabs.appendChild(b);
+});
 
-async function am(text){
+function strip(h){const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim();}
+
+async function tr(text){
   if(!text) return "";
+  if(cache[text]) return cache[text];
   try{
-    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(text.slice(0,1000)));
-    const d=await r.json();
-    return d[0].map(x=>x[0]).join("");
-  }catch{
-    return text;
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(text));
+    const j=await r.json();
+    const out=j[0].map(x=>x[0]).join("");
+    cache[text]=out; return out;
+  }catch(e){return text;}
+}
+
+async function load(){
+  const jobs=SOURCES.filter(s=>s.url).map(async s=>{
+    try{
+      const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(s.url));
+      const j=await r.json();
+      return (j.items||[])
+        .filter(i=>s.all||KEYWORDS.test(i.title+" "+i.description))
+        .slice(0,15)
+        .map(i=>({src:s.id,srcName:s.name,lang:s.lang,title:strip(i.title),
+          text:strip(i.content||i.description),link:i.link,
+          date:i.pubDate,img:i.thumbnail||(i.enclosure&&i.enclosure.link)||""}));
+    }catch(e){return [];}
+  });
+  items=(await Promise.all(jobs)).flat().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  render();
+}
+
+async function render(){
+  const list=document.getElementById("list");
+  const shown=items.filter(i=>current==="all"||i.src===current).slice(0,30);
+  if(!shown.length){list.innerHTML='<div class="msg">ዜና አልተገኘም</div>';return;}
+  list.innerHTML="";
+  for(const it of shown){
+    const c=document.createElement("div");c.className="card";
+    c.innerHTML=(it.img?`<img src="${it.img}" onerror="this.remove()">`:"")+
+      `<div><span class="src">${it.srcName}</span><h3>${it.title}</h3><span class="date">${new Date(it.date).toLocaleString("am-ET")}</span></div>`;
+    c.onclick=()=>openDetail(it);
+    list.appendChild(c);
+    if(it.lang==="en") tr(it.title).then(t=>{c.querySelector("h3").textContent=t;});
   }
 }
 
-async function translateNews(){
-  await Promise.all(news.slice(0,10).map(async n=>{
-    const body=n.source==="Google News" ? "" : n.body;
-    [n.title,n.body]=await Promise.all([am(n.title),am(body)]);
-  }));
-  show();
+async function openDetail(it){
+  const d=document.getElementById("detail"),b=document.getElementById("dbody");
+  d.style.display="block";
+  b.innerHTML=`<div class="msg">በመተርጎም ላይ…</div>`;
+  const title=it.lang==="en"?await tr(it.title):it.title;
+  const text=it.lang==="en"?await tr(it.text.slice(0,1500)):it.text;
+  b.innerHTML=(it.img?`<img src="${it.img}" onerror="this.remove()">`:"")+
+    `<div class="src">${it.srcName}</div><h2>${title}</h2>
+     <div class="date">${new Date(it.date).toLocaleString("am-ET")}</div>
+     <p>${text.replace(/\n/g,"</p><p>")}</p>
+     <a class="link" href="${it.link}" target="_blank">ሙሉውን ዜና በምንጩ ላይ አንብብ ↗</a>`;
 }
-
-function message(text){
-  const m=document.createElement("div");
-  m.className="msg";
-  m.textContent=text;
-  list.replaceChildren(m);
-}
-
-function show(){
-  if(!news.length) return message("ለጊዜው ዜና የለም።");
-  list.replaceChildren();
-  news.slice(0,10).forEach((n,i)=>{
-    const card=document.createElement("div");
-    card.className="card";
-    card.onclick=()=>open_(i);
-    const h=document.createElement("h2");
-    h.textContent=n.title;
-    const s=document.createElement("div");
-    s.className="src";
-    s.textContent=n.source;
-    card.append(h,s);
-    list.append(card);
-  });
-}
-
-function open_(i){
-  const n=news[i];
-  lastScroll=scrollY;
-  dt.textContent=n.title;
-  ds.textContent=n.source;
-  db.textContent=n.source==="Google News" ? "" : (n.body||"");
-  const ok=/^https?:\/\//i.test(n.link||"");
-  dl.href=ok ? n.link : "#";
-  dl.style.display=ok ? "inline-block" : "none";
-  list.style.display="none";
-  detail.style.display="block";
-  scrollTo(0,0);
-}
-
-function back(){
-  detail.style.display="none";
-  list.style.display="block";
-  scrollTo(0,lastScroll);
-}
+function closeDetail(){document.getElementById("detail").style.display="none";}
+load();
 </script>
 </body>
 </html>
