@@ -8,23 +8,23 @@
 <style>
 :root{
   --primary:#006c4c;--on-primary:#fff;--primary-c:#89f8c7;--on-primary-c:#002114;
-  --surface:#fbfdf9;--surface-v:#dbe5de;--surface-c:#eef2ed;--on-surface:#191c1a;--outline:#707973;--secondary-c:#cde9da;
+  --surface:#fbfdf9;--surface-c:#eef2ed;--on-surface:#191c1a;--outline:#707973;--secondary-c:#cde9da;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Roboto,"Noto Sans Ethiopic",system-ui,sans-serif;background:var(--surface);color:var(--on-surface)}
 .appbar{position:sticky;top:0;z-index:20;background:var(--surface-c);padding:14px 20px 6px;box-shadow:0 1px 3px #0002}
-.appbar h1{margin:0 0 8px;font-size:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.appbar h1{margin:0 0 8px;font-size:22px;font-weight:500}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:0 16px;height:34px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--on-surface);font-size:14px;cursor:pointer;transition:.2s}
+.chip{flex:none;padding:0 16px;height:34px;border-radius:8px;border:1px solid var(--outline);background:transparent;color:var(--on-surface);font-size:14px;cursor:pointer}
 .chip.on{background:var(--secondary-c);border-color:transparent;font-weight:600}
 .chips.src .chip{height:30px;font-size:13px}
 .chips.src .chip.on{background:var(--primary);color:var(--on-primary)}
 .bar{height:3px;background:var(--primary);width:0;transition:width .4s}
 main{padding:14px;max-width:900px;margin:auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
-.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0003,0 1px 3px 1px #0001;cursor:pointer;display:flex;flex-direction:column;transition:.15s}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px #0003,0 1px 3px 1px #0001;cursor:pointer;transition:.15s}
 .card:active{transform:scale(.98)}
-.card img{width:100%;height:170px;object-fit:cover}
+.card img{width:100%;height:170px;object-fit:cover;display:block}
 .card .t{padding:14px 16px 16px}
 .meta{display:flex;gap:8px;align-items:center;font-size:12px;margin-bottom:6px}
 .tag{background:var(--primary-c);color:var(--on-primary-c);padding:2px 10px;border-radius:8px;font-weight:600}
@@ -75,7 +75,39 @@ const SPORT=/football|soccer|athletic|marathon|olympic|cup|league|match|runner|�
 const REL=/church|orthodox|muslim|islam|mosque|pastor|pope|religio|bishop|ቤተ ክርስቲያን|ሃይማኖት|ኦርቶዶክስ|መስጊድ|ጳጳስ/i;
 const ECO=/econom|birr|inflation|trade|invest|bank|imf|world bank|budget|ኢኮኖሚ|ብር|ንግድ|ባንክ|ዋጋ/i;
 const ETH=/ethiopi|addis|tigray|amhara|oromia|abiy|eritrea|sudan|horn of africa|ኢትዮጵያ|አዲስ አበባ|ትግራይ|አማራ|ኦሮሚያ|ሱዳን|ኤርትራ/i;
-let items=[],cat="all",srcF="all",shown=30,cache={};
+
+/* ---------- ትርጉም ማስቀመጫ (ስልክ ላይ) ---------- */
+const CACHE_KEY="trcache_v1", MAX_CACHE=400;
+let cache={};
+try{cache=JSON.parse(localStorage.getItem(CACHE_KEY)||"{}");}catch(e){cache={};}
+function saveCache(){
+  try{
+    const keys=Object.keys(cache);
+    if(keys.length>MAX_CACHE){keys.slice(0,keys.length-MAX_CACHE).forEach(k=>delete cache[k]);}
+    localStorage.setItem(CACHE_KEY,JSON.stringify(cache));
+  }catch(e){}
+}
+const pending={};
+async function tr(t){
+  if(!t)return"";
+  if(cache[t])return cache[t];
+  if(pending[t])return pending[t];
+  pending[t]=(async()=>{
+    try{
+      const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(t));
+      const j=await r.json();
+      const out=j[0].map(x=>x[0]).join("");
+      cache[t]=out;saveCache();return out;
+    }catch(e){return t;}
+    finally{delete pending[t];}
+  })();
+  return pending[t];
+}
+
+/* ---------- ዜና ማስቀመጫ (ወዲያው ለማሳየት) ---------- */
+const NEWS_KEY="newscache_v1";
+let items=[],cat="all",srcF="all",shown=30;
+try{items=JSON.parse(localStorage.getItem(NEWS_KEY)||"[]");}catch(e){items=[];}
 
 function chipRow(el,arr,get,set,cur){
   el.innerHTML="";
@@ -89,14 +121,6 @@ function drawChips(){
   chipRow(document.getElementById("srcs"),names,a=>[a,a==="all"?"ሁሉም ምንጮች":a],v=>srcF=v,srcF);
 }
 const strip=h=>{const d=document.createElement("div");d.innerHTML=h||"";return d.textContent.trim();};
-
-async function tr(t){
-  if(!t)return"";if(cache[t])return cache[t];
-  try{
-    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=am&dt=t&q="+encodeURIComponent(t));
-    const j=await r.json();return cache[t]=j[0].map(x=>x[0]).join("");
-  }catch(e){return t;}
-}
 function classify(i,f){
   if(f.cat)return f.cat;
   const s=i.title+" "+i.text;
@@ -116,6 +140,9 @@ async function fetchFeed(f){
     });
   }catch(e){return[];}
 }
+function dedupe(a){const s=new Set();return a.filter(i=>{const k=i.title.toLowerCase().slice(0,60);if(s.has(k))return false;s.add(k);return true;})
+  .sort((x,y)=>new Date(y.date)-new Date(x.date));}
+
 async function load(){
   const bar=document.getElementById("bar");bar.style.width="10%";
   let done=0,all=[];
@@ -123,10 +150,9 @@ async function load(){
     all.push(...await fetchFeed(f));done++;bar.style.width=(10+done/FEEDS.length*90)+"%";
     items=dedupe(all);drawChips();render();
   }));
+  try{localStorage.setItem(NEWS_KEY,JSON.stringify(items.slice(0,120)));}catch(e){}
   setTimeout(()=>bar.style.width="0",600);
 }
-function dedupe(a){const s=new Set();return a.filter(i=>{const k=i.title.toLowerCase().slice(0,60);if(s.has(k))return false;s.add(k);return true;})
-  .sort((x,y)=>new Date(y.date)-new Date(x.date));}
 
 function render(){
   const list=document.getElementById("list");
@@ -135,10 +161,11 @@ function render(){
   list.innerHTML="";
   f.slice(0,shown).forEach(it=>{
     const c=document.createElement("div");c.className="card";
+    const title=it.lang==="en"&&cache[it.title]?cache[it.title]:it.title;
     c.innerHTML=(it.img?`<img src="${it.img}" loading="lazy" onerror="this.remove()">`:"")+
-      `<div class="t"><div class="meta"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src}</span></div><h3>${it.title}</h3></div>`;
+      `<div class="t"><div class="meta"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src}</span></div><h3>${title}</h3></div>`;
     c.onclick=()=>openDetail(it);list.appendChild(c);
-    if(it.lang==="en")tr(it.title).then(t=>c.querySelector("h3").textContent=t);
+    if(it.lang==="en"&&!cache[it.title])tr(it.title).then(t=>c.querySelector("h3").textContent=t);
   });
   if(f.length>shown){const b=document.createElement("button");b.className="more";b.textContent="ተጨማሪ ዜናዎች";
     b.onclick=()=>{shown+=30;render();};list.appendChild(b);}
@@ -146,15 +173,17 @@ function render(){
 async function openDetail(it){
   const d=document.getElementById("detail"),b=document.getElementById("dbody");
   d.classList.add("open");b.innerHTML='<div class="empty">በመተርጎም ላይ…</div>';
+  const body=it.text.slice(0,2000);
   const title=it.lang==="en"?await tr(it.title):it.title;
-  const text=it.lang==="en"?await tr(it.text.slice(0,2000)):it.text;
+  const text=it.lang==="en"?await tr(body):it.text;
   b.innerHTML=(it.img?`<img src="${it.img}" onerror="this.remove()">`:"")+
    `<div class="meta" style="margin-top:12px"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src} · ${new Date(it.date).toLocaleString("am-ET")}</span></div>
     <h2>${title}</h2><p>${text.replace(/\n+/g,"</p><p>")}</p>
     <a class="btn" href="${it.link}" target="_blank">ሙሉውን በምንጩ ላይ አንብብ ↗</a>`;
 }
 function closeDetail(){document.getElementById("detail").classList.remove("open");}
-drawChips();load();
+
+drawChips();render();load();
 </script>
 </body>
 </html>
