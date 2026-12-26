@@ -25,7 +25,7 @@ import "@material/web/progress/linear-progress.js";
   --md-sys-color-outline:#6f7a73;--md-sys-color-outline-variant:#b5c9bd;
   --md-sys-color-surface-container:#dcece2;--md-sys-color-surface-container-high:#cfe3d6;
   --md-sys-color-secondary:#3f6653;
-  --card:#ffffff;--warn:#fff1c7;--shadow:#00432e33;--hero:linear-gradient(135deg,#00694a,#2f9e6f);
+  --card:#ffffff;--shadow:#00432e33;--hero:linear-gradient(135deg,#00694a,#2f9e6f);
   --md-filter-chip-container-shape:12px;
 }
 [data-theme="dark"]{
@@ -36,21 +36,22 @@ import "@material/web/progress/linear-progress.js";
   --md-sys-color-outline:#8a938c;--md-sys-color-outline-variant:#404944;
   --md-sys-color-surface-container:#1c211e;--md-sys-color-surface-container-high:#272b28;
   --md-sys-color-secondary:#b3ccbf;
-  --card:#1c211e;--warn:#3b3417;--shadow:#0009;--hero:linear-gradient(135deg,#0b3d2c,#14573f);
+  --card:#1c211e;--shadow:#0009;--hero:linear-gradient(135deg,#0b3d2c,#14573f);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Roboto,"Noto Sans Ethiopic",system-ui,sans-serif;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);transition:background .4s,color .4s}
 .material-symbols-outlined{font-family:"Material Symbols Outlined"}
 
 .appbar{position:sticky;top:0;z-index:20;background:var(--hero);color:#fff;padding:12px 16px 2px;box-shadow:0 3px 12px var(--shadow)}
-.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.appbar h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.appbar h1{margin:0;font-size:22px;font-weight:700}
+.status{font-size:12px;opacity:.9;height:16px;margin:0 0 6px}
 .chipwrap{background:var(--md-sys-color-surface-container);margin:0 -16px;padding:8px 16px 0;border-radius:20px 20px 0 0;transition:background .4s}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips md-filter-chip{flex:none}
-md-linear-progress{--md-linear-progress-active-indicator-height:3px;width:100%;opacity:0;transition:opacity .3s}
-md-linear-progress.on{opacity:1}
+md-linear-progress{--md-linear-progress-active-indicator-height:4px;width:100%}
+#bar{opacity:0;transition:opacity .3s}#bar.on{opacity:1}
 
 .theme{position:relative;width:68px;height:34px;border-radius:17px;border:0;cursor:pointer;padding:0;
   background:linear-gradient(135deg,#87ceeb,#fde68a);transition:background .5s;overflow:hidden;box-shadow:inset 0 2px 5px #0003}
@@ -69,7 +70,7 @@ md-linear-progress.on{opacity:1}
 [data-theme="dark"] .theme .knob::after{content:"🌙"}
 
 main{padding:14px;max-width:900px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
-.card{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);cursor:pointer;transition:transform .15s,background .4s;animation:up .4s both;position:relative}
+.card{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);cursor:pointer;transition:transform .15s,background .4s;animation:up .4s both}
 .card:active{transform:scale(.97)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 .card .im{position:relative}
@@ -89,22 +90,16 @@ main{padding:14px;max-width:900px;margin:auto;display:grid;gap:16px;grid-templat
 .sk .im{height:150px}.sk .b{padding:14px 16px}.sk .l{height:12px;border-radius:6px;margin:8px 0}.sk .l.s{width:55%}
 @keyframes sh{to{background-position:-200% 0}}
 
-.loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 20px}
-.loader.sm{padding:14px;flex-direction:row;justify-content:center}
-.orbit{position:relative;width:84px;height:84px}
-.loader.sm .orbit{width:34px;height:34px}
+.orbit{position:relative;width:64px;height:64px;margin:30px auto}
 .orbit i{position:absolute;inset:0;border-radius:50%;border:4px solid transparent;animation:spin 1.4s linear infinite}
-.loader.sm .orbit i{border-width:3px}
 .orbit i:nth-child(1){border-top-color:#078930}
-.orbit i:nth-child(2){inset:10px;border-top-color:#fcdd09;animation-duration:1.1s;animation-direction:reverse}
-.orbit i:nth-child(3){inset:20px;border-top-color:#da121a;animation-duration:.8s}
-.loader.sm .orbit i:nth-child(2){inset:5px}.loader.sm .orbit i:nth-child(3){inset:10px}
-.orbit b{position:absolute;inset:32px;border-radius:50%;background:radial-gradient(circle,#fcdd09,#078930);animation:pulse 1.2s ease-in-out infinite}
-.loader.sm .orbit b{inset:14px}
+.orbit i:nth-child(2){inset:8px;border-top-color:#fcdd09;animation-duration:1.1s;animation-direction:reverse}
+.orbit i:nth-child(3){inset:16px;border-top-color:#da121a;animation-duration:.8s}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
-.loader p{margin:0;font-size:15px;color:var(--md-sys-color-on-surface-variant);animation:fade 2s infinite}
-@keyframes fade{50%{opacity:.4}}
+
+.prog{background:var(--card);border-radius:16px;padding:14px 16px;margin:16px 0;box-shadow:0 2px 8px var(--shadow)}
+.prog .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;color:var(--md-sys-color-on-surface-variant)}
+.prog .lab b{color:var(--md-sys-color-primary)}
 
 #detail{position:fixed;inset:0;background:var(--md-sys-color-surface);z-index:50;overflow:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,0,0,1),background .4s}
 #detail.open{transform:none}
@@ -126,6 +121,7 @@ md-fab{position:fixed;right:18px;bottom:18px;z-index:15}
     <h1>🇪🇹 የኢትዮጵያ ዜና</h1>
     <button class="theme" id="themeBtn" aria-label="ዳርክ ሞድ"><span class="stars"><i></i><i></i><i></i></span><span class="cloud"></span><span class="knob"></span></button>
   </div>
+  <div class="status" id="status"></div>
   <div class="chipwrap">
     <div class="chips" id="cats"></div>
     <div class="chips" id="srcs"></div>
@@ -192,17 +188,20 @@ async function trRaw(t){
   return pending[t];
 }
 const tr=async t=>fix(await trRaw(t));
-async function trLong(text){
+/* ትርጉም በእውነተኛ እድገት ሪፖርት */
+async function trLong(text,onProg){
   const paras=text.split(/\n+/).filter(p=>p.trim());const chunks=[];let cur="";
   for(const p of paras){if((cur+p).length>1200&&cur){chunks.push(cur);cur="";}cur+=(cur?"\n":"")+p.slice(0,1200);}
   if(cur)chunks.push(cur);
-  return (await Promise.all(chunks.map(tr))).join("\n");
+  let done=0;onProg&&onProg(0,chunks.length);
+  const out=await Promise.all(chunks.map(async c=>{const r=await tr(c);done++;onProg&&onProg(done,chunks.length);return r;}));
+  return out.join("\n");
 }
 
 const NEWS_KEY="newscache_v1";
 let items=[],cat="all",srcF="all",shown=30,loading=true;
 try{items=JSON.parse(localStorage.getItem(NEWS_KEY)||"[]");}catch(e){}
-const bar=document.getElementById("bar");
+const bar=document.getElementById("bar"),status=document.getElementById("status");
 
 function chipRow(el,arr,get,set,cur){
   el.innerHTML="";
@@ -246,25 +245,23 @@ async function fetchFeed(f,retry=true){
 function dedupe(a){const s=new Set();return a.filter(i=>{const k=i.title.toLowerCase().slice(0,60);if(s.has(k))return false;s.add(k);return true;})
   .sort((x,y)=>new Date(y.date)-new Date(x.date));}
 
+/* እውነተኛ እድገት: ስንት ምንጭ ተጫነ */
 async function load(){
-  loading=true;bar.classList.add("on");bar.value=0.1;
-  let done=0,all=[];
+  loading=true;bar.classList.add("on");bar.value=0;
+  let done=0,ok=0,all=[];const total=FEEDS.length;
+  status.textContent=`ምንጮች 0 ከ${total} ተጫኑ`;
   await Promise.all(FEEDS.map(async f=>{
-    all.push(...await fetchFeed(f));done++;bar.value=0.1+done/FEEDS.length*0.9;
+    const got=await fetchFeed(f);done++;if(got.length)ok++;
+    all.push(...got);bar.value=done/total;
+    status.textContent=`ምንጮች ${done} ከ${total} ተጫኑ · ${all.length} ዜናዎች`;
     items=dedupe(all);drawChips();render();
   }));
   loading=false;
   if(items.length)try{localStorage.setItem(NEWS_KEY,JSON.stringify(items.slice(0,120)));}catch(e){}
+  status.textContent=ok===total?`${items.length} ዜናዎች · ሁሉም ምንጮች ተጫኑ`:`${items.length} ዜናዎች · ${total-ok} ምንጭ አልመለሰም`;
   setTimeout(()=>bar.classList.remove("on"),500);render();
 }
 
-const MSGS=["ዜናውን በማምጣት ላይ…","ከዓለም ዙሪያ እየሰበሰብኩ ነው…","ወደ አማርኛ በመተርጎም ላይ…","ትንሽ ብቻ ይጠብቁ…"];
-let msgTimer;
-function loaderHTML(msg,small){
-  clearInterval(msgTimer);let i=0;
-  msgTimer=setInterval(()=>{const p=document.getElementById("lmsg");if(!p){clearInterval(msgTimer);return;}i=(i+1)%MSGS.length;p.textContent=MSGS[i];},1800);
-  return `<div class="loader${small?" sm":""}"><div class="orbit"><i></i><i></i><i></i><b></b></div><p id="lmsg">${msg||MSGS[0]}</p></div>`;
-}
 const skeletons=()=>Array.from({length:6},()=>'<div class="sk"><div class="im"></div><div class="b"><div class="l s"></div><div class="l"></div><div class="l"></div></div></div>').join("");
 
 function render(){
@@ -289,13 +286,13 @@ function render(){
     b.onclick=()=>{shown+=30;render();};list.appendChild(b);}
 }
 
-/* ሙሉ ጽሑፍ: ሁለት መንገድ */
+/* ሙሉ ጽሑፍ */
 function fromHtml(html){
   try{
     const d=new DOMParser().parseFromString(html,"text/html");
     d.querySelectorAll("script,style,nav,footer,header,aside").forEach(e=>e.remove());
-    const root=d.querySelector("article")||d.body;
-    return [...root.querySelectorAll("p")].map(p=>p.textContent.trim()).filter(t=>t.length>70).join("\n").slice(0,5000);
+    const r=d.querySelector("article")||d.body;
+    return [...r.querySelectorAll("p")].map(p=>p.textContent.trim()).filter(t=>t.length>70).join("\n").slice(0,5000);
   }catch(e){return"";}
 }
 async function tryFetch(url,asHtml){
@@ -309,9 +306,11 @@ async function tryFetch(url,asHtml){
       .split(/\n+/).map(p=>p.trim()).filter(p=>p.length>60).join("\n").slice(0,5000);
   }catch(e){return"";}
 }
-async function fullText(url){
+async function fullText(url,onStep){
+  onStep("ከምንጩ ድረ ገጽ በማምጣት ላይ (መንገድ 1 ከ2)",0.1);
   let t=await tryFetch("https://r.jina.ai/"+url,false);
   if(t.length>=500)return t;
+  onStep("መንገድ 1 አልተሳካም፣ መንገድ 2 በመሞከር ላይ",0.3);
   t=await tryFetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url),true);
   return t.length>=500?t:"";
 }
@@ -321,12 +320,13 @@ async function findAmharic(it){
     return (await rss(gnAm(q.slice(0,120)))).slice(0,6).map(x=>({title:strip(x.title),link:x.link,src:"ጉግል ኒውስ አማርኛ"}));
   }catch(e){return[];}
 }
+
 let openId=0;
 async function openDetail(it){
   const my=++openId;
   const d=document.getElementById("detail"),b=document.getElementById("dbody");
   d.classList.add("open");d.scrollTop=0;
-  b.innerHTML=loaderHTML("በማምጣት ላይ…");
+  b.innerHTML='<div class="orbit"><i></i><i></i><i></i></div>';
   const title=it.lang==="en"?await tr(it.title):it.title;
   const summary=it.lang==="en"?await tr(it.text.slice(0,1500)):it.text;
   if(my!==openId)return;
@@ -334,23 +334,33 @@ async function openDetail(it){
    `<div class="meta" style="margin-top:12px"><span class="tag">${CATNAME[it.cat]}</span><span class="src-n">${it.src} · ${new Date(it.date).toLocaleString("am-ET")}</span></div><h2>${title}</h2>`;
   const btn=`<div class="acts"><md-filled-button href="${it.link}" target="_blank">በምንጩ ላይ አንብብ</md-filled-button></div>`;
   const p=s=>s.split(/\n+/).map(x=>`<p>${x}</p>`).join("");
-  /* ወዲያው ማጠቃለያውን አሳይ */
-  b.innerHTML=head+'<div id="txt">'+p(summary)+'</div><div id="ld">'+loaderHTML("ሙሉውን ዜና በማምጣት ላይ…",true)+'</div>'+btn+'<div id="rel"></div>';
-  const full=await fullText(it.link);
+  b.innerHTML=head+'<div id="txt">'+p(summary)+'</div>'+
+    '<div class="prog" id="ld"><div class="lab"><span id="plabel"></span><b id="ppct"></b></div><md-linear-progress id="pbar" value="0"></md-linear-progress></div>'+
+    btn+'<div id="rel"></div>';
+  const setProg=(label,v)=>{
+    if(my!==openId)return;
+    const l=document.getElementById("plabel"),pc=document.getElementById("ppct"),pb=document.getElementById("pbar");
+    if(l)l.textContent=label;if(pc)pc.textContent=Math.round(v*100)+"%";if(pb)pb.value=v;
+  };
+  const full=await fullText(it.link,setProg);
   if(my!==openId)return;
   if(full){
-    const text=it.lang==="en"?await trLong(full):full;
+    let text=full;
+    if(it.lang==="en"){
+      text=await trLong(full,(n,m)=>setProg(`ወደ አማርኛ በመተርጎም ላይ · ክፍል ${n} ከ${m}`,0.4+0.6*(n/m)));
+    }else setProg("ተጠናቀቀ",1);
     if(my!==openId)return;
     const t=document.getElementById("txt");if(t)t.innerHTML=p(text);
-    clearInterval(msgTimer);const ld=document.getElementById("ld");if(ld)ld.remove();return;
+    setProg("ተጠናቀቀ",1);setTimeout(()=>{const ld=document.getElementById("ld");if(ld)ld.remove();},600);
+    return;
   }
-  /* አልተገኘም: ዝም ብሎ ጫኚውን አስወግድ፣ ተመሳሳይ አማርኛ ዜና ፈልግ */
-  clearInterval(msgTimer);const ld=document.getElementById("ld");if(ld)ld.remove();
+  setProg("ሙሉ ጽሑፍ አልተገኘም፣ ተመሳሳይ ዜና በአማርኛ በመፈለግ ላይ",0.8);
   const rel=await findAmharic(it);if(my!==openId)return;
+  const ld=document.getElementById("ld");if(ld)ld.remove();
   const box=document.getElementById("rel");
   if(box&&rel.length)box.innerHTML='<h3>🌍 ተመሳሳይ ዜና በአማርኛ</h3>'+rel.map(r=>`<a class="rel" href="${r.link}" target="_blank">${r.title}<small>${r.src}</small></a>`).join("");
 }
-function closeDetail(){openId++;clearInterval(msgTimer);document.getElementById("detail").classList.remove("open");}
+function closeDetail(){openId++;document.getElementById("detail").classList.remove("open");}
 document.getElementById("back").onclick=closeDetail;
 document.getElementById("fab").onclick=load;
 drawChips();render();load();
